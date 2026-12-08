@@ -67,7 +67,9 @@ private val sampleNews: List<NewsUiModel> = listOf(
 @Composable
 fun HomeScreen(viewModel: NewsViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var searchQuery by remember { mutableStateOf("") }
+    // The query lives in the ViewModel, so it survives screen rotation
+    // and the ViewModel can decide when to send it to the server.
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val currentDate = LocalDate.now()
     val formattedDate = currentDate.format(
         DateTimeFormatter.ofPattern("d MMMM", Locale("uk"))
@@ -77,11 +79,6 @@ fun HomeScreen(viewModel: NewsViewModel) {
         ?.news
         ?.map { it.toNewsUiModel() }
         .orEmpty()
-
-    val filteredNews = news.filter {
-        it.title.contains(searchQuery, ignoreCase = true) ||
-                it.category.contains(searchQuery, ignoreCase = true)
-    }
 
     Scaffold(
         containerColor = Color.White,
@@ -132,7 +129,7 @@ fun HomeScreen(viewModel: NewsViewModel) {
             // Search
             SearchBar(
                 query = searchQuery,
-                onQueryChange = { searchQuery = it }
+                onQueryChange = viewModel::onSearchQueryChange
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -157,18 +154,24 @@ fun HomeScreen(viewModel: NewsViewModel) {
                     }
 
                     is NewsUiState.Success -> {
-                        if (filteredNews.isEmpty()) {
-                            item {
-                                Text(
-                                    text = "Новин не знайдено",
-                                    modifier = Modifier.padding(16.dp),
-                                    color = SecondaryText
-                                )
-                            }
-                        } else {
-                            items(filteredNews) { news ->
-                                NewsItemCard(news = news)
-                            }
+                        // The server has already filtered the news by the query.
+                        items(news) { item ->
+                            NewsItemCard(news = item)
+                        }
+                    }
+
+                    is NewsUiState.Empty -> {
+                        val emptyState = uiState as NewsUiState.Empty
+                        item {
+                            Text(
+                                text = if (emptyState.query.isBlank()) {
+                                    "Новин не знайдено"
+                                } else {
+                                    "За запитом «${emptyState.query}» новин не знайдено"
+                                },
+                                modifier = Modifier.padding(16.dp),
+                                color = SecondaryText
+                            )
                         }
                     }
 

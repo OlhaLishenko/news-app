@@ -13,14 +13,17 @@ class NewsRepositoryImpl(
     override suspend fun getTopHeadlines(
         country: String,
         page: Int,
-        pageSize: Int
+        pageSize: Int,
+        query: String?
     ): PaginatedNews {
 
         val response = api.getTopHeadlines(
             country = country,
             page = page,
             pageSize = pageSize,
-            apiKey = BuildConfig.NEWS_API_KEY
+            apiKey = BuildConfig.NEWS_API_KEY,
+            // "" or "   " is not a real search: send null so "q" is not added to the URL.
+            query = query?.trim()?.takeIf { it.isNotEmpty() }
         )
 
         return PaginatedNews(
