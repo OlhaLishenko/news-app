@@ -3,7 +3,7 @@ package com.example.newsapp.data.repository
 import com.example.newsapp.BuildConfig
 import com.example.newsapp.data.mapper.toNews
 import com.example.newsapp.data.remote.NewsApiService
-import com.example.newsapp.domain.model.News
+import com.example.newsapp.domain.model.PaginatedNews
 import com.example.newsapp.domain.repository.NewsRepository
 
 class NewsRepositoryImpl(
@@ -14,7 +14,7 @@ class NewsRepositoryImpl(
         country: String,
         page: Int,
         pageSize: Int
-    ): List<News> {
+    ): PaginatedNews {
 
         val response = api.getTopHeadlines(
             country = country,
@@ -23,8 +23,19 @@ class NewsRepositoryImpl(
             apiKey = BuildConfig.NEWS_API_KEY
         )
 
-        return response.articles.map { article ->
-            article.toNews()
-        }
+        return PaginatedNews(
+            news = response.articles.map { article ->
+                article.toNews()
+            },
+            page = page,
+            pageSize = pageSize,
+            // NewsAPI (free/developer plan) returns an error when you request
+            // results beyond the first 100, so we never offer pages past that.
+            totalResults = minOf(response.totalResults, MAX_ACCESSIBLE_RESULTS)
+        )
+    }
+
+    private companion object {
+        const val MAX_ACCESSIBLE_RESULTS = 100
     }
 }

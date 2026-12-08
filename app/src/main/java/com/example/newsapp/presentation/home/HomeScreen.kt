@@ -68,7 +68,6 @@ private val sampleNews: List<NewsUiModel> = listOf(
 fun HomeScreen(viewModel: NewsViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var searchQuery by remember { mutableStateOf("") }
-    var currentPage by remember { mutableIntStateOf(1) }
     val currentDate = LocalDate.now()
     val formattedDate = currentDate.format(
         DateTimeFormatter.ofPattern("d MMMM", Locale("uk"))
@@ -133,10 +132,7 @@ fun HomeScreen(viewModel: NewsViewModel) {
             // Search
             SearchBar(
                 query = searchQuery,
-                onQueryChange = {
-                    searchQuery = it
-                    currentPage = 1
-                }
+                onQueryChange = { searchQuery = it }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -197,8 +193,10 @@ fun HomeScreen(viewModel: NewsViewModel) {
 
             // Pagination
             Pagination(
-                currentPage = currentPage,
-                onPageChange = { currentPage = it }
+                currentPage = uiState.currentPage,
+                totalPages = uiState.totalPages,
+                enabled = uiState !is NewsUiState.Loading,
+                onPageChange = { page -> viewModel.loadPage(page) }
             )
         }
     }
@@ -281,8 +279,22 @@ private fun NewsItemCard(news: NewsUiModel) {
 @Composable
 private fun Pagination(
     currentPage: Int,
+    totalPages: Int,
+    enabled: Boolean,
     onPageChange: (Int) -> Unit
 ) {
+    val canGoBack = enabled && currentPage > 1
+    val canGoForward = enabled && currentPage < totalPages
+
+    // Show at most 3 page numbers (same as the original design),
+    // keeping the current page in the middle when possible.
+    // Example with 5 pages: page 1 -> [1,2,3], page 3 -> [2,3,4], page 5 -> [3,4,5].
+    val visibleCount = minOf(MAX_VISIBLE_PAGES, totalPages)
+    val firstVisible = (currentPage - 1)
+        .coerceAtMost(totalPages - visibleCount + 1)
+        .coerceAtLeast(1)
+    val visiblePages = firstVisible until firstVisible + visibleCount
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -293,19 +305,21 @@ private fun Pagination(
         Text(
             text = "‹",
             fontSize = 24.sp,
-            color = SecondaryText,
-            modifier = Modifier.clickable {
-                if (currentPage > 1) onPageChange(currentPage - 1)
+            color = if (canGoBack) Color.Black else SecondaryText,
+            modifier = Modifier.clickable(enabled = canGoBack) {
+                onPageChange(currentPage - 1)
             }
         )
 
         Spacer(modifier = Modifier.width(20.dp))
 
-        (1..3).forEach { page ->
+        visiblePages.forEach { page ->
             Surface(
                 modifier = Modifier
                     .size(width = 38.dp, height = 40.dp)
-                    .clickable { onPageChange(page) },
+                    .clickable(enabled = enabled && page != currentPage) {
+                        onPageChange(page)
+                    },
                 shape = RoundedCornerShape(10.dp),
                 color = if (currentPage == page) Color.Black else Color.Transparent
             ) {
@@ -327,13 +341,15 @@ private fun Pagination(
         Text(
             text = "›",
             fontSize = 24.sp,
-            color = Color.Black,
-            modifier = Modifier.clickable {
-                if (currentPage < 3) onPageChange(currentPage + 1)
+            color = if (canGoForward) Color.Black else SecondaryText,
+            modifier = Modifier.clickable(enabled = canGoForward) {
+                onPageChange(currentPage + 1)
             }
         )
     }
 }
+
+private const val MAX_VISIBLE_PAGES = 3
 
 @Composable
 private fun BottomNavigation() {

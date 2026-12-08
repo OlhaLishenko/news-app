@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.newsapp.presentation.home.HomeScreen
 import com.example.newsapp.presentation.home.NewsViewModel
@@ -30,10 +29,8 @@ class MainActivity : ComponentActivity() {
                     factory = factory
                 )
 
-                LaunchedEffect(Unit) {
-                    newsViewModel.loadNews()
-                }
-
+                // The first page is loaded in NewsViewModel.init,
+                // so it is not reloaded (and reset to page 1) on rotation.
                 HomeScreen(viewModel = newsViewModel)
             }
         }
