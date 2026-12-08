@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.newsapp.presentation.home.HomeScreen
 import com.example.newsapp.presentation.home.NewsViewModel
@@ -29,10 +28,6 @@ class MainActivity : ComponentActivity() {
                 val newsViewModel: NewsViewModel = viewModel(
                     factory = factory
                 )
-
-                LaunchedEffect(Unit) {
-                    newsViewModel.loadNews()
-                }
 
                 HomeScreen(viewModel = newsViewModel)
             }
