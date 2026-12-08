@@ -9,8 +9,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontStyle
 import com.example.newsapp.R
 
-// Set of Material typography styles to start with
-
 val PtSerif = FontFamily(
     Font(
         resId = R.font.ptserif_regular,

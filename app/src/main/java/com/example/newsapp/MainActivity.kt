@@ -4,14 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.newsapp.presentation.home.HomeScreen
+import com.example.newsapp.presentation.home.NewsViewModel
+import com.example.newsapp.presentation.home.NewsViewModelFactory
 import com.example.newsapp.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
@@ -21,9 +18,23 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
 
+        val container = (application as NewsApplication).container
+
+        val factory = NewsViewModelFactory(
+            container.newsRepository
+        )
+
         setContent {
             MyApplicationTheme {
-                HomeScreen()
+                val newsViewModel: NewsViewModel = viewModel(
+                    factory = factory
+                )
+
+                LaunchedEffect(Unit) {
+                    newsViewModel.loadNews()
+                }
+
+                HomeScreen(viewModel = newsViewModel)
             }
         }
     }

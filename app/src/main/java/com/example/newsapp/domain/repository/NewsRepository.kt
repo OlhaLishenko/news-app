@@ -1,6 +1,6 @@
 package com.example.newsapp.domain.repository
 
-import com.example.newsapp.data.remote.NewsResponseDto
+import com.example.newsapp.domain.model.News
 
 interface NewsRepository {
 
@@ -8,5 +8,5 @@ interface NewsRepository {
         country: String,
         page: Int,
         pageSize: Int
-    ): NewsResponseDto
+    ): List<News>
 }
