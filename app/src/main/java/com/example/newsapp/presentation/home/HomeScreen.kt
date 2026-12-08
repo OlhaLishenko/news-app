@@ -14,7 +14,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.newsapp.presentation.NewsUiModel
+import com.example.newsapp.presentation.home.NewsUiState
 
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -63,7 +65,8 @@ private val sampleNews: List<NewsUiModel> = listOf(
 )
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(viewModel: NewsViewModel) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var searchQuery by remember { mutableStateOf("") }
     var currentPage by remember { mutableIntStateOf(1) }
     val currentDate = LocalDate.now()
@@ -71,7 +74,12 @@ fun HomeScreen() {
         DateTimeFormatter.ofPattern("d MMMM", Locale("uk"))
     )
 
-    val filteredNews = sampleNews.filter {
+    val news = (uiState as? NewsUiState.Success)
+        ?.news
+        ?.map { it.toNewsUiModel() }
+        .orEmpty()
+
+    val filteredNews = news.filter {
         it.title.contains(searchQuery, ignoreCase = true) ||
                 it.category.contains(searchQuery, ignoreCase = true)
     }
@@ -138,8 +146,52 @@ fun HomeScreen() {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
-                items(filteredNews) { news ->
-                    NewsItemCard(news = news)
+                when (uiState) {
+                    is NewsUiState.Loading -> {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = NewsBlue)
+                            }
+                        }
+                    }
+
+                    is NewsUiState.Success -> {
+                        if (filteredNews.isEmpty()) {
+                            item {
+                                Text(
+                                    text = "Новин не знайдено",
+                                    modifier = Modifier.padding(16.dp),
+                                    color = SecondaryText
+                                )
+                            }
+                        } else {
+                            items(filteredNews) { news ->
+                                NewsItemCard(news = news)
+                            }
+                        }
+                    }
+
+                    is NewsUiState.Error -> {
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("Не вдалося завантажити новини")
+
+                                Button(onClick = { viewModel.loadNews() }) {
+                                    Text("Спробувати ще раз")
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
