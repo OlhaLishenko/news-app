@@ -16,14 +16,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.newsapp.presentation.NewsUiModel
-import com.example.newsapp.presentation.home.NewsUiState
+import com.example.newsapp.presentation.components.AppBottomNavigation
+import com.example.newsapp.presentation.components.AppTab
+import com.example.newsapp.presentation.components.NewsItemCard
+import com.example.newsapp.ui.theme.NewsBlue
+import com.example.newsapp.ui.theme.SecondaryText
 
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-private val NewsBlue = Color(0xFF3159D9)
-private val SecondaryText = Color(0xFF78808D)
 
 private val sampleNews: List<NewsUiModel> = listOf(
     NewsUiModel(
@@ -65,7 +66,10 @@ private val sampleNews: List<NewsUiModel> = listOf(
 )
 
 @Composable
-fun HomeScreen(viewModel: NewsViewModel) {
+fun HomeScreen(
+    viewModel: NewsViewModel,
+    onTabSelected: (AppTab) -> Unit
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // The query lives in the ViewModel, so it survives screen rotation
     // and the ViewModel can decide when to send it to the server.
@@ -91,7 +95,10 @@ fun HomeScreen(viewModel: NewsViewModel) {
             ) { }
         },
         bottomBar = {
-            BottomNavigation()
+            AppBottomNavigation(
+                selectedTab = AppTab.HOME,
+                onTabSelected = onTabSelected
+            )
             Text("Bottom bar")
         }
     ) { innerPadding ->
@@ -242,44 +249,6 @@ private fun SearchBar(
 }
 
 @Composable
-private fun NewsItemCard(news: NewsUiModel) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp)
-    ) {
-        Text(
-            text = news.category,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Medium,
-            color = NewsBlue
-        )
-
-        Spacer(modifier = Modifier.height(5.dp))
-
-        Text(
-            text = news.title,
-            fontSize = 15.sp,
-            lineHeight = 19.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF171717)
-        )
-
-        Spacer(modifier = Modifier.height(5.dp))
-
-        Text(
-            text = "${news.source} · ${news.time}",
-            fontSize = 12.sp,
-            color = SecondaryText
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        HorizontalDivider(color = Color(0xFFEDEFF2))
-    }
-}
-
-@Composable
 private fun Pagination(
     currentPage: Int,
     totalPages: Int,
@@ -353,43 +322,3 @@ private fun Pagination(
 }
 
 private const val MAX_VISIBLE_PAGES = 3
-
-@Composable
-private fun BottomNavigation() {
-    Column {
-        HorizontalDivider(color = Color(0xFFEDEFF2))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(76.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.clickable { }
-            ) {
-                Text(text = "⌂", fontSize = 26.sp, color = Color.Black)
-                Text(
-                    text = "Головна",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.Black
-                )
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.clickable { }
-            ) {
-                Text(text = "▦", fontSize = 24.sp, color = SecondaryText)
-                Text(
-                    text = "Категорії",
-                    fontSize = 11.sp,
-                    color = SecondaryText
-                )
-            }
-        }
-    }
-}
