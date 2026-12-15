@@ -18,7 +18,6 @@ sealed interface NewsUiState {
         override val totalPages: Int
     ) : NewsUiState
 
-    /** The request succeeded, but the server found no news (e.g. for a search query). */
     data class Empty(
         val query: String,
         override val currentPage: Int,

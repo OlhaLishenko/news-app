@@ -24,7 +24,6 @@ class NewsRepositoryImpl(
             page = page,
             pageSize = pageSize,
             apiKey = BuildConfig.NEWS_API_KEY,
-            // "" or "   " is not a real search: send null so "q" is not added to the URL.
             query = query?.trim()?.takeIf { it.isNotEmpty() },
             category = category?.toApiValue()
         )
@@ -38,8 +37,6 @@ class NewsRepositoryImpl(
             totalResults = minOf(response.totalResults, MAX_ACCESSIBLE_RESULTS)
         )
     }
-
-    /** The exact value NewsAPI expects in the "category" query parameter. */
     private fun NewsCategory.toApiValue(): String = when (this) {
         NewsCategory.GENERAL -> "general"
         NewsCategory.BUSINESS -> "business"

@@ -26,53 +26,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val sampleNews: List<NewsUiModel> = listOf(
-    NewsUiModel(
-        "ТЕХНОЛОГІЇ",
-        "Українські стартапи представили нові сервіси для бізнесу",
-        "Tech Ukraine",
-        "10 хв тому"
-    ),
-    NewsUiModel(
-        "ЕКОНОМІКА",
-        "Нацбанк оновив прогноз інфляції на наступний рік",
-        "Економічна правда",
-        "25 хв тому"
-    ),
-    NewsUiModel(
-        "СПОРТ",
-        "Збірна України готується до відбору на чемпіонат",
-        "Спорт Онлайн",
-        "40 хв тому"
-    ),
-    NewsUiModel(
-        "КУЛЬТУРА",
-        "У Львові відкрилася виставка сучасного мистецтва",
-        "Культура UA",
-        "1 год тому"
-    ),
-    NewsUiModel(
-        "ПОЛІТИКА",
-        "Парламент розглядає законопроєкт про реформи",
-        "Новини України",
-        "2 год тому"
-    ),
-    NewsUiModel(
-        "ТЕХНОЛОГІЇ",
-        "Нові технології змінюють український ринок",
-        "Tech Ukraine",
-        "3 год тому"
-    )
-)
-
 @Composable
 fun HomeScreen(
     viewModel: NewsViewModel,
     onTabSelected: (AppTab) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    // The query lives in the ViewModel, so it survives screen rotation
-    // and the ViewModel can decide when to send it to the server.
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val currentDate = LocalDate.now()
     val formattedDate = currentDate.format(
@@ -158,7 +117,6 @@ fun HomeScreen(
                     }
 
                     is NewsUiState.Success -> {
-                        // The server has already filtered the news by the query.
                         items(news) { item ->
                             NewsItemCard(news = item)
                         }
