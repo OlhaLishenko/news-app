@@ -29,7 +29,7 @@ class NewsRepositoryImpl(
         )
 
         return PaginatedNews(
-            news = response.articles.map { article ->
+            news = response.articles.filterNot { it.title.isNullOrBlank() }.map { article ->
                 article.toNews()
             },
             page = page,

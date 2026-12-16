@@ -58,7 +58,6 @@ fun HomeScreen(
                 selectedTab = AppTab.HOME,
                 onTabSelected = onTabSelected
             )
-            Text("Bottom bar")
         }
     ) { innerPadding ->
 
